@@ -32,7 +32,7 @@ jobs:
         run: flutter build apk --debug
       - name: Rename
         run: cp build/app/outputs/flutter-apk/app-debug.apk thiqa-player-debug.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: thiqa-player-debug-apk
           path: thiqa-player-debug.apk
