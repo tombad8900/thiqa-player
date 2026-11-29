@@ -1,0 +1,38 @@
+name: Build Thiqa Player APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+env:
+  FLUTTER_VERSION: 3.47.7
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Dependencies and codegen
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          dart run build_runner build --delete-conflicting-outputs
+      - name: Strip desktop TorrServer binaries (size)
+        run: rm -f packages/flutter_torrent_server/assets/torrserver/TorrServer-*
+      - name: Build debug APK
+        run: flutter build apk --debug
+      - name: Rename
+        run: cp build/app/outputs/flutter-apk/app-debug.apk thiqa-player-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thiqa-player-debug-apk
+          path: thiqa-player-debug.apk
