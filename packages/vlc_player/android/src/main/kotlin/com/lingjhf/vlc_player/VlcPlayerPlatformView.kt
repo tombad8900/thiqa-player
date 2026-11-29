@@ -365,8 +365,22 @@ internal class VlcPlayerPlatformView(
     }
 
     /// Sets [source] as the current player's media.
+    // Thiqa Player: libVLC cannot open content:// MRLs, so a content URI is
+    // opened through the ContentResolver and handed over as a file descriptor.
+    private var contentFd: android.os.ParcelFileDescriptor? = null
+
     private fun load(source: Source) {
-        val media = Media(libVLC, Uri.parse(source.uri))
+        val uri = Uri.parse(source.uri)
+        val media = if (uri.scheme == "content") {
+            val pfd = context.contentResolver.openFileDescriptor(uri, "r")
+                ?: throw RuntimeException("Cannot open " + source.uri)
+            val old = contentFd
+            contentFd = pfd
+            try { old?.close() } catch (_: Exception) {}
+            Media(libVLC, pfd.fileDescriptor)
+        } else {
+            Media(libVLC, uri)
+        }
         source.mediaOptions.forEach { option ->
             media.addOption(option)
         }
