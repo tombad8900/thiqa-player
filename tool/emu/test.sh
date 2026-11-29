@@ -23,6 +23,8 @@ adb shell am force-stop $PKG
 adb shell am start -W --grant-read-uri-permission -a android.intent.action.VIEW -d "$CURI" -t video/mp4 $PKG | tee $OUT/cold_start.txt
 sleep 25
 adb exec-out screencap -p > $OUT/cold_content.png
+sleep 6
+adb exec-out screencap -p > $OUT/cold_content_b.png
 adb logcat -d > $OUT/logcat_cold.txt
 adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" | tee $OUT/resumed_cold.txt
 # WARM: app is open, send a second VIEW with file URI
@@ -35,6 +37,8 @@ adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActi
 adb shell am start -W --grant-read-uri-permission -a android.intent.action.VIEW -d "$CURI" -t video/mp4 $PKG | tee $OUT/warm_content_start.txt
 sleep 20
 adb exec-out screencap -p > $OUT/warm_content.png
+sleep 6
+adb exec-out screencap -p > $OUT/warm_content_b.png
 adb logcat -d > $OUT/logcat_all.txt
 # Chooser style: no package, to see that the system resolves to us
 adb shell am force-stop $PKG
