@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../features/thiqa/thiqa_home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:go_router/go_router.dart';
@@ -507,14 +508,17 @@ const List<String> kShellBranchRoutes = [
 
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
-  final saved = ref.read(settingsRepositoryProvider).getDefaultHomeScreen();
-  final initial = kShellBranchRoutes.contains(saved) ? saved : '/home';
+    // Thiqa Player: start on the player-first screen, not SkyStream's home.
+  const initial = '/thiqa';
 
   return GoRouter(
     initialLocation: initial,
     navigatorKey: rootNavigatorKey,
     debugLogDiagnostics: kDebugMode,
-    routes: $appRoutes,
+    routes: [
+      GoRoute(path: '/thiqa', builder: (context, state) => const ThiqaHomeScreen()),
+      ...$appRoutes,
+    ],
     extraCodec: const RouteExtraCodec(),
   );
 }

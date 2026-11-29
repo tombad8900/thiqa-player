@@ -39,6 +39,7 @@ class VideoIntentService {
           url: uri,
           posterUrl: '',
           provider: 'Local',
+          episodes: [Episode(name: title, url: uri, posterUrl: '')],
         );
         unawaited(PlayerRoute($extra: PlayerRouteExtra(item: item, videoUrl: uri)).push<void>(ctx));
         return;
