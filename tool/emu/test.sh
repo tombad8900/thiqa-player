@@ -20,7 +20,7 @@ adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null
 adb logcat -c
 # COLD start with content:// URI (explicit package so we test our filter)
 adb shell am force-stop $PKG
-adb shell am start -W -a android.intent.action.VIEW -d "$CURI" -t video/mp4 $PKG | tee $OUT/cold_start.txt
+adb shell am start -W --grant-read-uri-permission -a android.intent.action.VIEW -d "$CURI" -t video/mp4 $PKG | tee $OUT/cold_start.txt
 sleep 25
 adb exec-out screencap -p > $OUT/cold_content.png
 adb logcat -d > $OUT/logcat_cold.txt
@@ -31,6 +31,11 @@ sleep 20
 adb exec-out screencap -p > $OUT/warm_file.png
 adb logcat -d > $OUT/logcat_all.txt
 adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" | tee $OUT/resumed_warm.txt
+# WARM with content:// and read grant (what a file manager / gallery sends)
+adb shell am start -W --grant-read-uri-permission -a android.intent.action.VIEW -d "$CURI" -t video/mp4 $PKG | tee $OUT/warm_content_start.txt
+sleep 20
+adb exec-out screencap -p > $OUT/warm_content.png
+adb logcat -d > $OUT/logcat_all.txt
 # Chooser style: no package, to see that the system resolves to us
 adb shell am force-stop $PKG
 adb shell am start -W -a android.intent.action.VIEW -d "$CURI" -t video/mp4 | tee $OUT/implicit_start.txt
